@@ -545,12 +545,14 @@ public class LCO_ValidatorWH extends AbstractEventHandler
 						if (!iwhnew.save())
 							return "Error saving LCO_InvoiceWithholding reversePaymentWithholdings";
 						// Repost the allocation of the reversal, because when setting the allocation line the posting changes
-						MAllocationHdr ahrev = new MAllocationHdr(ah.getCtx(), revhdr, ah.get_TrxName());
-						MFactAcct.deleteEx(ahrev.get_Table_ID(), revhdr, ahrev.get_TrxName());
-						ahrev.set_ValueOfColumn("Posted", false);
-						ahrev.saveEx();
-						if (MClient.isClientAccountingImmediate()) {
-							DocumentEngine.postImmediate(Env.getCtx(), ahrev.getAD_Client_ID(), ahrev.get_Table_ID(), revhdr, true, ahrev.get_TrxName());
+						if (revhdr > 0 && revhdr != ah.getC_AllocationHdr_ID()) {
+							MAllocationHdr ahrev = new MAllocationHdr(ah.getCtx(), revhdr, ah.get_TrxName());
+							MFactAcct.deleteEx(ahrev.get_Table_ID(), revhdr, ahrev.get_TrxName());
+							ahrev.set_ValueOfColumn("Posted", false);
+							ahrev.saveEx();
+							if (MClient.isClientAccountingImmediate()) {
+								DocumentEngine.postImmediate(Env.getCtx(), ahrev.getAD_Client_ID(), ahrev.get_Table_ID(), revhdr, true, ahrev.get_TrxName());
+							}
 						}
 					}
 				} catch (SQLException e) {
